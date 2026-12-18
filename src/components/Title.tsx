@@ -3,7 +3,7 @@ import hmbLogo from "../assets/hmbLogo.png";
 import LogoutButton from "./LogoutButton";
 import { useAuthStore } from "../hooks/authStore";
 import useUserMe from "../hooks/useUser";
-import { Button, Spinner } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 
 type Props = {
   children: ReactNode;
@@ -13,15 +13,17 @@ function Title({ children }: Props) {
   const { isLoading: loadingUser } = useUserMe();
   const { user: userAuth } = useAuthStore();
 
-  if (loadingUser) {
-    return (
-      <div className="d-flex justify-content-center py-4">
-        <Spinner />
-      </div>
-    );
-  }
-
-  const userName = userAuth?.fullName || "Guest";
+  const userName = loadingUser ? (
+    <span
+      className="placeholder-glow d-inline-block align-middle"
+      style={{ width: "8em" }}
+      aria-label="Loading user"
+    >
+      <span className="placeholder w-100 rounded" />
+    </span>
+  ) : (
+    userAuth?.fullName || "Guest"
+  );
 
   return (
     <header className="app-header">

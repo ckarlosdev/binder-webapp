@@ -5,6 +5,7 @@ import { useAuthStore } from "../../hooks/authStore";
 import { getFilesbyJobId } from "../../hooks/useWorkSpace";
 import type { Job } from "../../types";
 import { useEffect } from "react";
+import Loader from "../Loader";
 
 type Props = {
   job?: Job;
@@ -29,7 +30,7 @@ function FilesTab({ job }: Props) {
     (role) => role.name === "ROLE_OPERATION" || role.name === "ROLE_ADMIN",
   );
 
-  if (isLoading) return <div>...Loading files</div>;
+  if (isLoading) return <Loader size={120} label="Loading files" />;
   if (error)
     return (
       <div className="bg-white border border-top-0 rounded-bottom p-3 p-md-4 shadow-sm">

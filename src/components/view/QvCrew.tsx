@@ -4,6 +4,7 @@ import { useDailyReportData } from "../../hooks/useDailyReports";
 import useEmployees from "../../hooks/useEmployees";
 import { calculateHoursDifference } from "../../utils/utilities";
 import { MobileCard, MobileCardList, MobileCardStat } from "../MobileCard";
+import Loader from "../Loader";
 
 type Props = {};
 
@@ -17,10 +18,6 @@ function QvCrew({}: Props) {
       enabled: dailyReportId !== null,
     },
   );
-
-  if (isLoading) {
-    return <div>Loading report...</div>;
-  }
 
   const handleGetName = (employeeId: number) => {
     const employee = employeesData?.find(
@@ -83,67 +80,73 @@ function QvCrew({}: Props) {
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          {/* Tablet y computadora */}
-          <Row className="d-none d-md-flex">
-            <Col>
-              <div
-                style={{
-                  backgroundColor: "#f3f3f3",
-                  overflowY: "auto",
-                  overflowX: "auto",
-                }}
-              >
-                <Table striped bordered hover className="w-100 text-center">
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>In</th>
-                      <th>Out</th>
-                      <th>Hours</th>
-                      <th>Lunch</th>
-                      <th>PPE</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {crew.map((row) => (
-                      <tr
-                        key={row.assignment.employeesId}
-                        style={{ verticalAlign: "middle" }}
-                      >
-                        <td>{row.name}</td>
-                        <td>{row.inHour}</td>
-                        <td>{row.outHour}</td>
-                        <td>{row.hours}</td>
-                        <td>{lunchBadge(row.lunchValue)}</td>
-                        <td>{ppeBadge(row.ppeValue)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Table>
-              </div>
-            </Col>
-          </Row>
-
-          {/* Celular */}
-          <MobileCardList isEmpty={crew.length === 0} emptyText="No crew.">
-            {crew.map((row) => (
-              <MobileCard
-                key={row.assignment.employeesId}
-                title={row.name}
-                badge={ppeBadge(row.ppeValue)}
-              >
-                <div className="m-card__stats" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
-                  <MobileCardStat label="In">{row.inHour ?? "—"}</MobileCardStat>
-                  <MobileCardStat label="Out">{row.outHour ?? "—"}</MobileCardStat>
-                  <MobileCardStat label="Hours">{row.hours}</MobileCardStat>
-                </div>
-                <div className="m-card__row">
-                  <span className="m-card__label">Lunch</span>
-                  <span>{lunchBadge(row.lunchValue)}</span>
-                </div>
-              </MobileCard>
-            ))}
-          </MobileCardList>
+          {isLoading ? (
+            <Loader size={140} label="Loading crew" />
+          ) : (
+            <>
+              {/* Tablet y computadora */}
+              <Row className="d-none d-md-flex">
+                <Col>
+                  <div
+                    style={{
+                      backgroundColor: "#f3f3f3",
+                      overflowY: "auto",
+                      overflowX: "auto",
+                    }}
+                  >
+                    <Table striped bordered hover className="w-100 text-center">
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>In</th>
+                          <th>Out</th>
+                          <th>Hours</th>
+                          <th>Lunch</th>
+                          <th>PPE</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {crew.map((row) => (
+                          <tr
+                            key={row.assignment.employeesId}
+                            style={{ verticalAlign: "middle" }}
+                          >
+                            <td>{row.name}</td>
+                            <td>{row.inHour}</td>
+                            <td>{row.outHour}</td>
+                            <td>{row.hours}</td>
+                            <td>{lunchBadge(row.lunchValue)}</td>
+                            <td>{ppeBadge(row.ppeValue)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+                  </div>
+                </Col>
+              </Row>
+    
+              {/* Celular */}
+              <MobileCardList isEmpty={crew.length === 0} emptyText="No crew.">
+                {crew.map((row) => (
+                  <MobileCard
+                    key={row.assignment.employeesId}
+                    title={row.name}
+                    badge={ppeBadge(row.ppeValue)}
+                  >
+                    <div className="m-card__stats" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+                      <MobileCardStat label="In">{row.inHour ?? "—"}</MobileCardStat>
+                      <MobileCardStat label="Out">{row.outHour ?? "—"}</MobileCardStat>
+                      <MobileCardStat label="Hours">{row.hours}</MobileCardStat>
+                    </div>
+                    <div className="m-card__row">
+                      <span className="m-card__label">Lunch</span>
+                      <span>{lunchBadge(row.lunchValue)}</span>
+                    </div>
+                  </MobileCard>
+                ))}
+              </MobileCardList>
+            </>
+          )}
         </Modal.Body>
       </Modal>
     </>

@@ -1,7 +1,6 @@
 import { Accordion, Button, Col, Row } from "react-bootstrap";
 import DRTable from "./DRTable";
 import type { Job } from "../../types";
-import { useState } from "react";
 import HazardTable from "./HazardTable";
 import useHazards from "../../hooks/useHazards";
 import SilicaTable from "./SilicaTable";
@@ -20,23 +19,42 @@ import { TbArrowsExchange2 } from "react-icons/tb";
 import useDelayLog from "../../hooks/useDelayLogs";
 import DelayLogTable from "./DelayLogTable";
 import { LuFileClock } from "react-icons/lu";
+import { useDailyReport } from "../../hooks/useDailyReports";
+import Loader from "../Loader";
 
 type Props = {
   job?: Job;
 };
 
 function Sections({ job }: Props) {
-  const [pillDr, setPillDr] = useState<number>(0);
-  const { data: hazards } = useHazards(job?.jobsId ?? 0);
-  const { data: silicaReports } = useSilica(job?.jobsId ?? 0);
-  const { data: checkListReports } = useChecklist(job?.jobsId ?? 0);
-  const { data: demoClReports } = useDemoChecklist(job?.number ?? "");
-  const { data: changeOrders } = useChangeOrder(job?.jobsId!!);
-  const { data: delayLogs } = useDelayLog(job?.jobsId!!);
+  // React Query dedupes these with the identical calls inside each table.
+  const drQuery = useDailyReport(job?.number ?? "");
+  const hazardsQuery = useHazards(job?.jobsId ?? 0);
+  const silicaQuery = useSilica(job?.jobsId ?? 0);
+  const checklistQuery = useChecklist(job?.jobsId ?? 0);
+  const demoQuery = useDemoChecklist(job?.number ?? "");
+  const changeOrderQuery = useChangeOrder(job?.jobsId ?? 0);
+  const delayLogQuery = useDelayLog(job?.jobsId ?? 0);
 
-  const handlePill = (num: number) => {
-    setPillDr(num);
-  };
+  const isLoadingAll =
+    !job ||
+    [
+      drQuery,
+      hazardsQuery,
+      silicaQuery,
+      checklistQuery,
+      demoQuery,
+      changeOrderQuery,
+      delayLogQuery,
+    ].some((q) => q.isLoading);
+
+  const dailyReports = drQuery.data;
+  const hazards = hazardsQuery.data;
+  const silicaReports = silicaQuery.data;
+  const checkListReports = checklistQuery.data;
+  const demoClReports = demoQuery.data;
+  const changeOrders = changeOrderQuery.data;
+  const delayLogs = delayLogQuery.data;
 
   const handleDrStorage = () => {
     localStorage.removeItem("daily-report-storage");
@@ -69,7 +87,13 @@ function Sections({ job }: Props) {
   };
 
   return (
-    <>
+    <div className="sections-wrap" aria-busy={isLoadingAll}>
+      <div
+        className={`sections-overlay ${isLoadingAll ? "is-visible" : ""}`}
+        aria-hidden={!isLoadingAll}
+      >
+        {isLoadingAll && <Loader label="Loading binder" />}
+      </div>
       <Accordion alwaysOpen>
         <Accordion.Item eventKey="0">
           <Accordion.Header>
@@ -77,18 +101,14 @@ function Sections({ job }: Props) {
               <LiaCalendarDaySolid size={20} />
               Daily Report
               <span className="section-header__badge badge rounded-pill bg-danger">
-                {pillDr}
+                {dailyReports?.length ?? 0}
               </span>
             </div>
           </Accordion.Header>
           <Accordion.Body>
             <Row>
               <Col>
-                <DRTable
-                  jobNumber={job?.number}
-                  jobId={job?.jobsId}
-                  handlePill={handlePill}
-                />
+                <DRTable jobNumber={job?.number} jobId={job?.jobsId} />
               </Col>
             </Row>
             <Row>
@@ -311,7 +331,7 @@ function Sections({ job }: Props) {
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>
-    </>
+    </div>
   );
 }
 
