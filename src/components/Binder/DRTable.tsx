@@ -18,10 +18,9 @@ import {
 type Props = {
   jobNumber?: string;
   jobId?: number;
-  handlePill: (numReg: number) => void;
 };
 
-function DRTable({ jobNumber, jobId, handlePill }: Props) {
+function DRTable({ jobNumber, jobId }: Props) {
   const [drDetail, setDrDetail] = useState<DrGral[]>();
 
   const { user: userAuth } = useAuthStore();
@@ -39,7 +38,6 @@ function DRTable({ jobNumber, jobId, handlePill }: Props) {
       const data = drData.sort(
         (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
       );
-      handlePill(data.length);
       setDrDetail(data);
     }
   }, [drData]);

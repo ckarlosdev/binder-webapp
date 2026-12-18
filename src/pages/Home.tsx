@@ -7,6 +7,7 @@ import type { Job } from "../types";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useJob from "../hooks/useJobs";
+import Loader from "../components/Loader";
 
 function Home() {
   const navigate = useNavigate();
@@ -85,9 +86,7 @@ function Home() {
         </Row>
         <Row className="justify-content-md-center">
           {loadingJobs ? (
-            <div className="loading-state text-center text-muted py-4">
-              <p>Loading jobs...</p>
-            </div>
+            <Loader label="Loading jobs" minHeight={300} />
           ) : (
             <Col>
               <JobTable

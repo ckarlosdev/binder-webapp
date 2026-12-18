@@ -6,6 +6,7 @@ import type { Job } from "../../types";
 import { getIncidentsbyJobId } from "../../hooks/useWorkSpace";
 import { useEffect } from "react";
 import { format } from "date-fns";
+import Loader from "../Loader";
 
 type Props = { job?: Job };
 
@@ -36,7 +37,7 @@ function IncidentsTab({ job }: Props) {
     return formattedDate;
   };
 
-  if (isLoading) return <div>...Loading files</div>;
+  if (isLoading) return <Loader size={120} label="Loading incidents" />;
   if (error)
     return (
       <div className="bg-white border border-top-0 rounded-bottom p-3 p-md-4 shadow-sm">

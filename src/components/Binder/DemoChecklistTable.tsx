@@ -43,7 +43,8 @@ function DemoChecklistTable({ jobNumber, jobId }: Props) {
   };
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    // The overlay in Sections covers the first load.
+    return null;
   }
 
   if (error) {
